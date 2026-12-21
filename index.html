@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LLM Playground · Groq</title>
 <meta name="description" content="A one-file playground that streams real LLM replies from the Groq API and explains what happened.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='8' fill='%230891b2'/%3E%3Cpath d='M10 20l5-8 3 5 2-3 3 6z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='8' fill='%23c084fc'/%3E%3Cpath d='M10 20l5-8 3 5 2-3 3 6z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
    WHAT THIS DOES: Colours, fonts and spacing used everywhere.
@@ -247,6 +248,59 @@ details.thinking summary { color: var(--think); }
 .tab.active { border-color: var(--line-2); color: var(--text); background: var(--panel-2); }
 .modal pre { margin: 0; padding: 14px; overflow: auto; font: 12.5px/1.5 var(--mono); flex: 1; }
 .modal-foot { padding: 8px 14px; border-top: 1px solid var(--line); color: var(--faint); font-size: 12px; }
+
+/* ---- Aesthetic theme: dusk glass ---- */
+:root {
+  --bg: #0c0a1a; --panel: rgba(255,255,255,.045); --panel-2: rgba(255,255,255,.06);
+  --line: rgba(255,255,255,.08); --line-2: rgba(255,255,255,.14);
+  --text: #f3eefe; --muted: #b5abd3; --faint: #8a80a8;
+  --accent: #b388ff; --accent-soft: rgba(179,136,255,.16);
+  --grad: linear-gradient(135deg, #a78bfa 0%, #f472b6 55%, #fdba74 100%);
+  --good: #6ee7b7; --think: #93c5fd; --radius: 16px;
+  --sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+body {
+  background:
+    radial-gradient(900px 600px at 8% -10%, rgba(167,139,250,.28), transparent 60%),
+    radial-gradient(800px 600px at 100% 0%, rgba(244,114,182,.18), transparent 60%),
+    radial-gradient(900px 700px at 60% 120%, rgba(253,186,116,.14), transparent 60%),
+    #0c0a1a !important;
+  background-attachment: fixed !important;
+  font-family: var(--sans) !important;
+}
+.topbar { background: rgba(12,10,26,.55) !important; backdrop-filter: blur(18px); border-bottom: 1px solid var(--line) !important; }
+.brand { font-weight: 700; letter-spacing: -.01em; }
+.brand-mark { background: var(--grad); border-radius: 8px; box-shadow: 0 0 18px rgba(244,114,182,.55); }
+.column { background: transparent !important; }
+.column-head { background: transparent !important; letter-spacing: .1em; color: var(--muted) !important; gap: 12px; }
+.box, .msg-card, .toggle-card, .reply, .stat {
+  background: var(--panel) !important; border: 1px solid var(--line) !important;
+  backdrop-filter: blur(14px); border-radius: var(--radius) !important;
+  box-shadow: 0 8px 30px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.04);
+}
+.stat { border-radius: 12px !important; }
+.msg-card { overflow: hidden; transition: transform .15s ease, border-color .15s ease; }
+.msg-card:hover { transform: translateY(-1px); border-color: var(--line-2) !important; }
+.msg-card.system { border-left: 3px solid #93c5fd !important; }
+.msg-card.user { border-left: 3px solid #f472b6 !important; }
+.msg-card.assistant { border-left: 3px solid #6ee7b7 !important; }
+input[type=text], input[type=password], input[type=number], select, textarea {
+  background: rgba(255,255,255,.05) !important; border: 1px solid var(--line-2) !important; border-radius: 12px !important;
+}
+.msg-card textarea { background: transparent !important; border: 0 !important; border-radius: 0 !important; }
+input:focus, select:focus, textarea:focus { border-color: #c4b5fd !important; box-shadow: 0 0 0 3px rgba(179,136,255,.18); outline: none; }
+.btn { border-radius: 999px !important; background: rgba(255,255,255,.05) !important; border: 1px solid var(--line-2) !important; transition: all .15s ease; }
+.btn:hover { background: rgba(255,255,255,.1) !important; }
+.btn.primary { background: var(--grad) !important; border: 0 !important; color: #1a1033 !important; box-shadow: 0 6px 24px rgba(244,114,182,.35); }
+.btn.primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.shot-badge { background: var(--grad) !important; color: #1a1033 !important; border: 0 !important; border-radius: 999px !important; }
+.status-pill { border-radius: 999px !important; }
+.composer { background: rgba(12,10,26,.55) !important; backdrop-filter: blur(18px); border-top: 1px solid var(--line) !important; }
+.slider-row input[type=range], .checkline input, .switch input { accent-color: #c084fc; }
+.stat .value { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.budget-bar .seg-answer { background: var(--grad) !important; }
+::-webkit-scrollbar { width: 10px; } ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 99px; } ::-webkit-scrollbar-track { background: transparent; }
 </style>
 </head>
 <body>
