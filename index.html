@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt Duel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;900&family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>Prompt Duel</h1>
+<p>One prompt, two setups. See which answers better.</p>
+<input id="key" type="password" placeholder="Groq API key (kept only while this page is open)">
+<div class="row"><textarea id="prompt" rows="4" placeholder="Ask both sides the same thing"></textarea></div>
+<div class="row">
+  <button id="go">Start duel</button>
+  <button id="stop" disabled>Stop</button>
+  <small id="score">A 0 · Tie 0 · B 0</small>
+</div>
+<div class="lanes" id="lanes"></div>
+<div class="row" id="votes">
+  <button data-v="A" disabled>A wins</button>
+  <button data-v="Tie" disabled>Tie</button>
+  <button data-v="B" disabled>B wins</button>
+</div>
+<script>
+const API = "https://api.groq.com/openai/v1";
+const $ = id => document.getElementById(id);
+const score = { A: 0, Tie: 0, B: 0 };
+let controller;
+
+// Build the two sides from one template
+const lanes = [["A", "var(--a)", 0.2], ["B", "var(--b)", 1]].map(([name, color, temp]) => {
+  const el = document.createElement("section");
+  el.className = "lane";
+  el.style.setProperty("--c", color);
+  el.innerHTML = `<b>Side ${name}</b>
+    <div class="row"><select></select></div>
+    <div class="row">Temperature <input type="range" min="0" max="2" step="0.1" value="${temp}"><span>${temp}</span></div>
+    <input placeholder="System prompt (optional)">
+    <pre></pre><small></small>`;
+  $("lanes").append(el);
+  const [range, system] = el.querySelectorAll("input");
+  range.oninput = () => range.nextElementSibling.textContent = range.value;
+  return { model: el.querySelector("select"), range, system,
+           out: el.querySelector("pre"), stats: el.querySelector("small") };
+});
+
+function setModels(ids) {
+  lanes.forEach((lane, i) => {
+    lane.model.replaceChildren(...ids.map(id => new Option(id, id)));
+    lane.model.selectedIndex = Math.min(i, ids.length - 1);
+  });
+}
+setModels(["openai/gpt-oss-20b", "openai/gpt-oss-120b"]);
+
+// Load the live model list once a key is entered
+$("key").onchange = async () => {
+  try {
+    const res = await fetch(API + "/models", { headers: { Authorization: "Bearer " + $("key").value.trim() } });
+    if (!res.ok) throw new Error();
+    const { data } = await res.json();
+    setModels(data.map(m => m.id).filter(id => !/whisper|tts|guard|orpheus/i.test(id)).sort());
+  } catch { alert("Could not load models. Check your API key."); }
+};
+
+// Stream one side's answer
+async function run(lane, prompt, signal) {
+  const start = performance.now();
+  let first, tokens;
+  lane.out.textContent = "";
+  lane.stats.textContent = "Waiting...";
+  const messages = [{ role: "user", content: prompt }];
+  if (lane.system.value.trim()) messages.unshift({ role: "system", content: lane.system.value });
+
+  const res = await fetch(API + "/chat/completions", {
+    method: "POST", signal,
+    headers: { Authorization: "Bearer " + $("key").value.trim(), "Content-Type": "application/json" },
+    body: JSON.stringify({ model: lane.model.value, messages, temperature: Number(lane.range.value),
+                           max_completion_tokens: 1024, stream: true,
+                           stream_options: { include_usage: true } })
+  });
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error?.message || "HTTP " + res.status);
+
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    const lines = (buffer + value).split("\n");
+    buffer = lines.pop();                       // keep the unfinished line
+    for (const line of lines) {
+      if (!line.startsWith("data: ") || line.includes("[DONE]")) continue;
+      const chunk = JSON.parse(line.slice(6));
+      const text = chunk.choices?.[0]?.delta?.content;
+      if (text) { first ??= performance.now(); lane.out.textContent += text; }
+      tokens = chunk.usage?.total_tokens ?? tokens;
+    }
+  }
+  const secs = t => ((t - start) / 1000).toFixed(2) + "s";
+  lane.stats.textContent = `First token ${first ? secs(first) : "-"} · Total ${secs(performance.now())} · Tokens ${tokens ?? "-"}`;
+}
+
+const setVotes = on => document.querySelectorAll("#votes button").forEach(b => b.disabled = !on);
+
+$("go").onclick = async () => {
+  const prompt = $("prompt").value.trim();
+  if (!$("key").value.trim() || !prompt) return alert("Enter your API key and a prompt.");
+  controller = new AbortController();
+  $("go").disabled = true; $("stop").disabled = false; setVotes(false);
+  const results = await Promise.allSettled(lanes.map(l => run(l, prompt, controller.signal)));
+  results.forEach((r, i) => {
+    if (r.status === "rejected")
+      lanes[i].stats.textContent = controller.signal.aborted ? "Stopped" : "Error: " + r.reason.message;
+  });
+  $("go").disabled = false; $("stop").disabled = true;
+  setVotes(results.every(r => r.status === "fulfilled"));
+};
+$("stop").onclick = () => controller.abort();
+
+document.querySelectorAll("#votes button").forEach(b => b.onclick = () => {
+  score[b.dataset.v]++;
+  $("score").textContent = `A ${score.A} · Tie ${score.Tie} · B ${score.B}`;
+  setVotes(false);
+});
+</script>
+</body>
+</html>
