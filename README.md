@@ -1,11 +1,6 @@
-# Prompt Duel
+# LLM Playground · Groq
 
-A small LLM playground that runs one prompt on two setups side by side.
+A one-file playground that streams real LLM replies from the Groq API and explains what happened: speed, token usage and prompt analysis.
 
-- Pick a model, temperature and system prompt for each side
-- Answers stream in together, with time to first token, total time and token count
-- Vote for the better answer and keep score until you reload
-
-## Run
-Open `index.html` in a browser and paste a [Groq API key](https://console.groq.com/keys).
-The key is kept in memory only. Never commit it.
+## Use it
+Open `index.html` in a browser (or deploy to Vercel/GitHub Pages), paste a free Groq API key from https://console.groq.com/keys, and submit. The key is sent only to api.groq.com.
