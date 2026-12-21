@@ -5,23 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LLM Playground · Groq</title>
 <meta name="description" content="A one-file playground that streams real LLM replies from the Groq API and explains what happened.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='8' fill='%23f55036'/%3E%3Cpath d='M10 20l5-8 3 5 2-3 3 6z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='8' fill='%230891b2'/%3E%3Cpath d='M10 20l5-8 3 5 2-3 3 6z' fill='%23fff'/%3E%3C/svg%3E">
 <style>
 /* ============================================================
    WHAT THIS DOES: Colours, fonts and spacing used everywhere.
    Change a value here and the whole app follows.
    ============================================================ */
 :root {
-  --bg: #0b0b0d;
-  --panel: #131316;
-  --panel-2: #1a1a1f;
-  --line: #26262d;
-  --line-2: #33333c;
-  --text: #ececf1;
-  --muted: #9a9aa6;
-  --faint: #6b6b76;
-  --accent: #f55036;
-  --accent-soft: rgba(245, 80, 54, 0.14);
+  --bg: #070d17;
+  --panel: #0d1624;
+  --panel-2: #132033;
+  --line: #1e2d44;
+  --line-2: #2a3d59;
+  --text: #e6eefa;
+  --muted: #93a4bd;
+  --faint: #64748b;
+  --accent: #0891b2;
+  --accent-soft: rgba(34, 211, 238, 0.14);
   --good: #4ade80;
   --warn: #fbbf24;
   --bad: #f87171;
@@ -196,7 +196,7 @@ details.thinking summary { color: var(--think); }
 .answer p { margin: 0 0 8px; }
 .answer ul, .answer ol { margin: 0 0 8px; padding-left: 22px; }
 .answer code { font: 12.5px var(--mono); background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
-.answer pre { background: #0e0e11; border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow-x: auto; }
+.answer pre { background: #0a1220; border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow-x: auto; }
 .answer pre code { border: 0; background: none; padding: 0; }
 .error-box { color: var(--bad); border: 1px solid rgba(248, 113, 113, .4); background: rgba(248, 113, 113, .06); border-radius: 8px; padding: 8px 10px; margin-top: 8px; }
 .sources { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; margin-top: 12px; }
